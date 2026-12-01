@@ -19,6 +19,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "prisma": "^6.19.3",
-    "groq-sdk": "^0.34.0"
+    "groq-sdk": "^0.34.0",
+    "exceljs": "^4.4.0"
   }
 }
