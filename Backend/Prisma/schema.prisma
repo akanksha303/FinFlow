@@ -1,4 +1,4 @@
- generator client {
+generator client {
   provider = "prisma-client-js"
 }
 
@@ -7,83 +7,146 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum TransactionType {
-  INCOME
+enum TxType {
   EXPENSE
+  INCOME
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  BANK_TRANSFER
+}
+
+enum StreakMode {
+  DAILY
+  WEEKLY
 }
 
 model User {
-  id               String            @id @default(cuid())
-  name             String
-  email            String            @unique
-  passwordHash     String
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  transactions     Transaction[]
-  budgets          Budget[]
-  goals            Goal[]
-  financialRecords FinancialRecord[]
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String?
+  passwordHash String
+  timezone     String        @default("Asia/Kolkata") // Used for calendar & streak day boundaries
+  createdAt    DateTime      @default(now())
+
+  baskets      Basket[]
+  transactions Transaction[]
+  budgets      Budget[]
+  goals        Goal[]
+  piggyBank    PiggyBank?
+  piggyLogs    PiggyDeposit[]
+}
+
+// Users can customize up to 4 active baskets (Student, Household, Employee, Merchant, or custom)
+model Basket {
+  id           String        @id @default(cuid())
+  userId       String
+  name         String
+  icon         String        @default("🧺")
+  color        String        @default("#6D4AFF")
+  slotOrder    Int           // Expected to be 1..4 for active baskets
+  monthlyLimit Int?          // Optional budget cap in INR (whole rupees)
+  isArchived   Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, slotOrder])
+  @@index([userId, isArchived])
+}
+
+model Transaction {
+  id            String      @id @default(cuid())
+  userId        String
+  categoryId    String?
+  basketId      String?
+  type          TxType      @default(EXPENSE)
+  paymentMode   PaymentMode @default(UPI)
+  amount        Int         // Store in whole INR rupees for simple chip math
+  note          String?
+  denominations Json?       // Optional e.g. { "100": 1, "50": 1 } from quick-add chips
+  date          DateTime    @default(now())
+  occurredAt    DateTime    @default(now()) // Actual date/time money moved (for calendar)
+  createdAt     DateTime    @default(now())
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  basket        Basket?     @relation(fields: [basketId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([userId, type, occurredAt])
+  @@index([basketId])
+  @@index([categoryId])
 }
 
 model Category {
   id           String        @id @default(cuid())
   name         String        @unique
-  description  String?
-  isDefault    Boolean       @default(true)
+  type         TxType        @default(EXPENSE)
+  icon         String        @default("📌")
   transactions Transaction[]
   budgets      Budget[]
 }
 
-model Transaction {
-  id         String          @id @default(cuid())
-  amount     Float
-  type       TransactionType
-  note       String?
-  date       DateTime        @default(now())
-  createdAt  DateTime        @default(now())
-  userId     String
-  categoryId String
-  user       User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category   Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-
-  @@index([userId, date])
-  @@index([userId, categoryId])
-}
-
 model Budget {
   id          String   @id @default(cuid())
-  limitAmount Float
+  userId      String
+  categoryId  String
+  limitAmount Int
   month       Int
   year        Int
   createdAt   DateTime @default(now())
-  userId      String
-  categoryId  String
+
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@unique([userId, categoryId, month, year])
 }
 
 model Goal {
   id            String    @id @default(cuid())
+  userId        String
   title         String
-  targetAmount  Float
-  currentAmount Float     @default(0)
+  targetAmount  Int
+  currentAmount Int       @default(0)
   deadline      DateTime?
   createdAt     DateTime  @default(now())
-  userId        String
+
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model FinancialRecord {
-  id           String   @id @default(cuid())
-  period       String
-  totalIncome  Float    @default(0)
-  totalExpense Float    @default(0)
-  netSavings   Float    @default(0)
-  updatedAt    DateTime @updatedAt
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+model PiggyBank {
+  id            String         @id @default(cuid())
+  userId        String         @unique
+  name          String         @default("My Piggy Bank")
+  totalSaved    Int            @default(0)
+  targetAmount  Int?           // Optional goal target in INR
+  currentStreak Int            @default(0)
+  longestStreak Int            @default(0)
+  lastSavedKey  String?        // YYYY-MM-DD in user's timezone for idempotent streak checks
+  streakMode    StreakMode     @default(DAILY)
+  freezeTokens  Int            @default(1) // Grace day so 1 missed day doesn't hurt motivation
+  updatedAt     DateTime       @updatedAt
 
-  @@unique([userId, period])
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deposits      PiggyDeposit[]
+}
+
+model PiggyDeposit {
+  id           String    @id @default(cuid())
+  piggyBankId  String
+  userId       String
+  amount       Int
+  note         String?
+  denominations Json?
+  savedAt      DateTime  @default(now())
+
+  piggyBank    PiggyBank @relation(fields: [piggyBankId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, savedAt])
 }
