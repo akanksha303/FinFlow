@@ -31,8 +31,14 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({ message: 'User created', user });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Something went wrong' });
+    console.error('Register error:', err);
+    if (err.code === 'P2002') {
+      return res.status(409).json({ error: 'Email already registered' });
+    }
+    if (err.code === 'P2021' || err.code === 'P2022') {
+      return res.status(500).json({ error: 'Database schema is out of date. Run prisma db push on Render.' });
+    }
+    res.status(500).json({ error: err.message || 'Something went wrong' });
   }
 });
 
@@ -67,8 +73,11 @@ router.post('/login', async (req, res) => {
       user: { id: user.id, name: user.name, email: user.email },
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Something went wrong' });
+    console.error('Login error:', err);
+    if (err.code === 'P2021' || err.code === 'P2022') {
+      return res.status(500).json({ error: 'Database schema is out of date. Run prisma db push on Render.' });
+    }
+    res.status(500).json({ error: err.message || 'Something went wrong' });
   }
 });
 
