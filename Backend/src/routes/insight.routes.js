@@ -2,6 +2,7 @@ const express = require('express');
 const Groq = require('groq-sdk');
 const prisma = require('../config/db');
 const auth = require('../middleware/auth');
+const { getCalendarTimeline, getGroupedSpending } = require('../services/timeline.service');
 
 const router = express.Router();
 
@@ -102,6 +103,21 @@ router.post('/chat', auth, async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'AI agent failed to respond' });
+  }
+});
+
+// GET /api/insights/timeline?month=2026-12&granularity=month&year=2026
+router.get('/timeline', auth, async (req, res) => {
+  try {
+    const { month = '2026-12', granularity = 'month', year = '2026' } = req.query;
+    const [calendar, grouped] = await Promise.all([
+      getCalendarTimeline(req.userId, String(month)),
+      getGroupedSpending(req.userId, String(granularity), Number(year)),
+    ]);
+    res.json({ calendar, grouped });
+  } catch (err) {
+    console.error('Timeline error:', err);
+    res.status(500).json({ error: 'Failed to load timeline' });
   }
 });
 

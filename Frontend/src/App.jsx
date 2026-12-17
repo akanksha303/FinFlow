@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import DashboardShell from './DashboardShell';
 import {
   apiRequest,
   clearToken,
@@ -35,6 +36,31 @@ export default function App() {
   const [piggyDeposits, setPiggyDeposits] = useState([]);
   const [piggyNote, setPiggyNote] = useState('');
   const [piggyLoading, setPiggyLoading] = useState(false);
+
+  // Shell & Navigation state
+  const [activeTab, setActiveTab] = useState('dashboard'); // 'dashboard' | 'savings' | 'calculation' | 'billings' | 'records'
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [workspaceMode, setWorkspaceMode] = useState('Personal Workspace');
+  const [basketModalSlot, setBasketModalSlot] = useState(null);
+  const [basketNameInput, setBasketNameInput] = useState('');
+  const [basketLimitInput, setBasketLimitInput] = useState('');
+  const [customPiggyAmount, setCustomPiggyAmount] = useState('');
+
+  // Bill Diary (Calculation) & Billings state
+  const [diaryNotes, setDiaryNotes] = useState([
+    { id: 'recharges', title: '📱 Recharges & Wi-Fi', color: 'purple', items: ['Jio Mobile — ₹299', 'Broadband — ₹649'], total: 948 },
+    { id: 'electricity', title: '⚡ Electricity & Power', color: 'blue', items: ['380 units × ₹8.50 — ₹3,230', 'Fixed meter — ₹190'], total: 3420 },
+    { id: 'gas', title: '🔥 Gas & Cylinder', color: 'amber', items: ['LPG Cylinder — ₹953', 'Delivery — ₹50'], total: 1003 },
+    { id: 'rent', title: '🏡 Rent & Maintenance', color: 'green', items: ['Room share — ₹3,500', 'Water & maid — ₹1,000'], total: 4500 },
+    { id: 'scratch', title: '📝 Quick Scribble / Scratchpad', color: 'yellow', items: ['Milk weekly — ₹420', 'Auto fare — ₹120'], total: 540 },
+  ]);
+  const [bills, setBills] = useState([
+    { id: 'b1', title: 'Electricity Bill', amount: 3420, due: 'Due in 3d', status: 'UNPAID', recurring: true },
+    { id: 'b2', title: 'Broadband Internet', amount: 649, due: 'Due in 5d', status: 'UNPAID', recurring: true },
+    { id: 'b3', title: 'LPG Cylinder', amount: 953, due: 'Paid Dec 10', status: 'PAID', recurring: false },
+  ]);
+  const [billFilter, setBillFilter] = useState('ALL');
+  const [recordSearch, setRecordSearch] = useState('');
 
   // Forms
   const [txType, setTxType] = useState('EXPENSE');
@@ -246,6 +272,26 @@ export default function App() {
     }
   }
 
+  async function handleSaveBasketSlot(e) {
+    e.preventDefault();
+    if (!basketModalSlot || !basketNameInput.trim()) return;
+    try {
+      await apiRequest(`/api/baskets/${basketModalSlot}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          name: basketNameInput.trim(),
+          monthlyLimit: basketLimitInput ? Number(basketLimitInput) : null,
+        }),
+      });
+      setBasketModalSlot(null);
+      setBasketNameInput('');
+      setBasketLimitInput('');
+      await loadDashboard();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
   let totalIncome = 0;
   let totalExpense = 0;
   const spendByCategory = {};
@@ -262,94 +308,169 @@ export default function App() {
   if (!loggedIn && authView === 'landing') {
     return (
       <div className="ff-landing">
+        {/* Top Navigation */}
         <header className="ff-landing-nav">
-          <div className="ff-brand-badge">
-            <span className="ff-brand-mark">₹</span>
+          <div className="ff-logo">
+            <span className="ff-logo-icon">◆</span>
             <span>FinFlow</span>
           </div>
+
+          <nav className="ff-nav-links">
+            <a href="#features">How it works</a>
+            <a href="#features">Baskets</a>
+            <a href="#features">Savings</a>
+            <a href="#features">Bill Diary</a>
+            <a href="#features">Pricing</a>
+          </nav>
+
           <div className="ff-landing-actions">
             <button
               type="button"
-              className="ff-btn-ghost"
+              className="ff-btn-text"
               onClick={() => {
                 setIsRegister(false);
                 setAuthView('auth');
               }}
             >
-              Sign In
+              Log in
             </button>
             <button
               type="button"
-              className="ff-btn-primary"
+              className="ff-btn-outline-dark"
               onClick={() => {
                 setIsRegister(true);
                 setAuthView('auth');
               }}
             >
-              Get Started
+              Get Started for Free
             </button>
           </div>
         </header>
 
+        {/* Hero Section */}
         <main className="ff-landing-hero">
-          <div className="ff-landing-pill">Personal &amp; Merchant Money Clarity</div>
+          <div className="ff-landing-pill">+ PERSONAL &amp; MERCHANT MONEY CLARITY</div>
           <h1>
-            Track your cash flow,
-            <br />
-            <span>build daily saving streaks.</span>
+            Money flow, <span>simplified.</span>
           </h1>
           <p className="ff-landing-sub">
-            FinFlow brings together 4 customizable spending baskets, a rupee-chip Piggy Bank with
-            streak protection, monthly budgets, savings goals, AI insights, and 1-click Excel
-            exports.
+            Track your cash flow, build daily saving streaks, and manage bills on one intuitive
+            canvas.
           </p>
 
           <div className="ff-landing-cta">
             <button
               type="button"
-              className="ff-btn-primary ff-btn-lg"
+              className="ff-btn-purple ff-btn-lg"
               onClick={() => {
                 setIsRegister(true);
                 setAuthView('auth');
               }}
             >
-              Create Free Account
+              Get Started for Free →
             </button>
             <button
               type="button"
-              className="ff-btn-outline ff-btn-lg"
+              className="ff-btn-white ff-btn-lg"
               onClick={() => {
                 setIsRegister(false);
                 setAuthView('auth');
               }}
             >
-              Sign In to Dashboard
+              Watch Demo ▷
             </button>
           </div>
 
-          <section className="ff-landing-grid">
+          {/* Browser Preview Mockup */}
+          <div className="ff-mockup-wrap">
+            <div className="ff-mockup-browser">
+              <div className="ff-mockup-topbar">
+                <div className="ff-dots">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+                <div className="ff-url-bar">finflow.app/dashboard</div>
+                <div className="ff-mockup-badge">Dashboard</div>
+              </div>
+
+              <div className="ff-mockup-body">
+                <div className="ff-mockup-col">
+                  <div className="ff-mockup-title">4 Spending Baskets</div>
+                  <div className="ff-mini-baskets">
+                    <div className="ff-mini-card blue">
+                      <span>🛒</span>
+                      <strong>₹4,000</strong>
+                    </div>
+                    <div className="ff-mini-card green">
+                      <span>💳</span>
+                      <strong>₹300</strong>
+                    </div>
+                    <div className="ff-mini-card amber">
+                      <span>🧺</span>
+                      <strong>₹4,500</strong>
+                    </div>
+                    <div className="ff-mini-card purple">
+                      <span>🛍️</span>
+                      <strong>₹4,500</strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ff-mockup-col">
+                  <div className="ff-mockup-head-row">
+                    <span className="ff-mockup-title">Savings &amp; Daily Streak</span>
+                    <span className="ff-streak-tag">🔥 14-Day Streak</span>
+                  </div>
+                  <div className="ff-streak-grid">
+                    {Array.from({ length: 28 }).map((_, i) => (
+                      <span
+                        key={i}
+                        className={i % 5 === 0 || i === 14 ? 'active' : ''}
+                      />
+                    ))}
+                  </div>
+                  <div className="ff-mockup-chips">
+                    <span>Piggy Bank drop chips:</span>
+                    <b>+₹10</b>
+                    <b>+₹50</b>
+                    <b>+₹100</b>
+                  </div>
+                </div>
+
+                <div className="ff-mockup-sticky">
+                  <div className="ff-mockup-title">Bill Diary &amp; Sticky Notes</div>
+                  <div className="ff-sticky-note yellow">💡 Electricity</div>
+                  <div className="ff-sticky-note blue">📶 Broadband</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom 3 Feature Cards */}
+          <section id="features" className="ff-landing-grid">
             <div className="ff-landing-card">
-              <div className="ff-landing-icon">🧺</div>
+              <div className="ff-landing-icon amber">🧺</div>
               <h3>4 Customizable Baskets</h3>
               <p>
-                Pick a 1-tap preset for Student, Household, Employee, or Merchant, or customize your
-                4 spending slots with monthly limits.
+                Allocate cash into 4 flexible slots with monthly limits tailored to your lifestyle
+                or business.
               </p>
             </div>
             <div className="ff-landing-card">
-              <div className="ff-landing-icon">🐷</div>
-              <h3>Piggy Bank &amp; Streaks</h3>
+              <div className="ff-landing-icon purple">🐷</div>
+              <h3>Piggy Bank &amp; Saving Streaks</h3>
               <p>
-                Drop ₹10, ₹20, ₹50, ₹100, or ₹500 chips to build daily saving streaks—with freeze
-                tokens so one missed day never breaks momentum.
+                Drop spare change with 1-tap rupee chips to build daily streaks with freeze
+                protection.
               </p>
             </div>
             <div className="ff-landing-card">
-              <div className="ff-landing-icon">📊</div>
-              <h3>Budgets, Goals &amp; AI</h3>
+              <div className="ff-landing-icon green">📝</div>
+              <h3>Bill Diaries &amp; Calculations</h3>
               <p>
-                Track income vs expenses, set category caps, ask the AI assistant about your
-                spending, and export clean Excel reports anytime.
+                Draft, split, and calculate utility and recurring bills on interactive sticky notes,
+                then log instantly.
               </p>
             </div>
           </section>
@@ -610,11 +731,47 @@ export default function App() {
     );
   }
 
-  const activeAccountType = localStorage.getItem('finflow_account_type') || 'PERSONAL';
-  const activeBusiness = localStorage.getItem('finflow_business_name') || '';
-
   return (
-    <div className="container">
+    <DashboardShell
+      user={user}
+      activeTab={activeTab}
+      setActiveTab={setActiveTab}
+      sidebarCollapsed={sidebarCollapsed}
+      setSidebarCollapsed={setSidebarCollapsed}
+      workspaceMode={workspaceMode}
+      setWorkspaceMode={setWorkspaceMode}
+      totalIncome={totalIncome}
+      totalExpense={totalExpense}
+      baskets={baskets}
+      piggyBank={piggyBank}
+      piggyDeposits={piggyDeposits}
+      piggyNote={piggyNote}
+      setPiggyNote={setPiggyNote}
+      piggyLoading={piggyLoading}
+      customPiggyAmount={customPiggyAmount}
+      setCustomPiggyAmount={setCustomPiggyAmount}
+      handlePiggyDeposit={handlePiggyDeposit}
+      basketModalSlot={basketModalSlot}
+      setBasketModalSlot={setBasketModalSlot}
+      basketNameInput={basketNameInput}
+      setBasketNameInput={setBasketNameInput}
+      basketLimitInput={basketLimitInput}
+      setBasketLimitInput={setBasketLimitInput}
+      handleSaveBasketSlot={handleSaveBasketSlot}
+      goals={goals}
+      transactions={transactions}
+      diaryNotes={diaryNotes}
+      bills={bills}
+      setBills={setBills}
+      billFilter={billFilter}
+      setBillFilter={setBillFilter}
+      recordSearch={recordSearch}
+      setRecordSearch={setRecordSearch}
+      downloadExcelReport={downloadExcelReport}
+      handleLogout={handleLogout}
+    />
+  );
+}
       <header className="topbar">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
