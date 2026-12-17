@@ -658,3 +658,249 @@ th {
   font-size: 12px;
   font-weight: 600;
 }
+
+
+/* ================= LANDING PAGE ================= */
+.ff-landing {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #052026 0%, #093640 55%, #0c4d54 100%);
+  color: #f8fafc;
+  padding: 24px 40px 64px;
+}
+
+.ff-landing-nav {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ff-landing-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.ff-btn-ghost {
+  background: transparent;
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ff-btn-primary {
+  background: #14b8a6;
+  color: #042f2e;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ff-btn-outline {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ff-btn-lg {
+  padding: 13px 24px;
+  font-size: 15px;
+}
+
+.ff-landing-hero {
+  max-width: 1120px;
+  margin: 64px auto 0;
+  text-align: center;
+}
+
+.ff-landing-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 184, 166, 0.18);
+  color: #5eead4;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.ff-landing-hero h1 {
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.12;
+  margin: 0 0 18px;
+}
+
+.ff-landing-hero h1 span {
+  color: #5eead4;
+}
+
+.ff-landing-sub {
+  max-width: 640px;
+  margin: 0 auto 28px;
+  color: #cbd5e1;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.ff-landing-cta {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 56px;
+}
+
+.ff-landing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  text-align: left;
+}
+
+.ff-landing-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.ff-landing-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.ff-landing-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.ff-landing-card p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ff-back-link {
+  background: none;
+  border: none;
+  color: #0d9488;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* ================= BASKETS & PIGGY BANK ================= */
+.ff-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ff-muted-sm {
+  font-size: 13px;
+  color: #64748b;
+  margin: 4px 0 0;
+}
+
+.ff-preset-row,
+.ff-chip-row,
+.ff-piggy-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ff-chip-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ff-chip-rupee {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.ff-baskets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.ff-basket-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.ff-basket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ff-basket-icon {
+  font-size: 22px;
+}
+
+.ff-basket-slot {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+.ff-basket-name {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.ff-basket-limit {
+  font-size: 13px;
+  color: #475569;
+}
+
+.ff-stat-pill {
+  background: #f1f5f9;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ff-piggy-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ff-piggy-recent {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #475569;
+}
