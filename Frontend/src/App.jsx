@@ -326,7 +326,7 @@ export default function App() {
                     <input
                       id="ff-name"
                       type="text"
-                      placeholder="Akanksha Tripathi"
+                      placeholder="Alex Rivera"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
