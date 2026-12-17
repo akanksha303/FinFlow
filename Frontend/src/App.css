@@ -1256,16 +1256,16 @@ th {
 .ff-auth-split {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: #ffffff;
+  grid-template-columns: 0.45fr 0.55fr;
+  background: #FAF9F6;
 }
 
 .ff-auth-left {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 24px;
-  background: #ffffff;
+  padding: 40px 28px;
+  background: #FAF9F6;
 }
 
 .ff-auth-box {

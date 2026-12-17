@@ -658,17 +658,39 @@ export default function App() {
         {/* Right: Pastel Visual Showcase */}
         <aside className="ff-auth-right" aria-hidden="true">
           <div className="ff-art-stage">
-            <div className="ff-art-card">
-              <div className="ff-mockup-title">4 Spending Baskets</div>
-              <div className="ff-mini-baskets">
-                <div className="ff-mini-card amber">🍜 Food</div>
-                <div className="ff-mini-card blue">🚌 Travel</div>
-                <div className="ff-mini-card purple">📚 Study</div>
-                <div className="ff-mini-card green">🎁 Personal</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div className="ff-art-card">
+                <div className="ff-mockup-title">Cash Flow Trend</div>
+                <svg viewBox="0 0 160 54" style={{ width: '100%', height: 54 }}>
+                  <path d="M4 44 C 35 38, 55 18, 85 26 C 115 34, 130 10, 156 14" stroke="#7c3aed" strokeWidth="2.5" fill="none" />
+                  <path d="M4 48 C 40 42, 65 28, 95 32 C 120 36, 138 22, 156 24" stroke="#34d399" strokeWidth="2" fill="none" />
+                </svg>
+              </div>
+
+              <div className="ff-art-card">
+                <div className="ff-mockup-title">4 Spending Baskets</div>
+                <div className="ff-mini-baskets">
+                  <div className="ff-mini-card amber">🍜 Food</div>
+                  <div className="ff-mini-card blue">🚌 Travel</div>
+                  <div className="ff-mini-card purple">📚 Study</div>
+                  <div className="ff-mini-card green">🎉 Fun</div>
+                </div>
               </div>
             </div>
 
-            <div className="ff-art-center">⏳</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, alignItems: 'center' }}>
+              <div className="ff-art-center">⏳</div>
+              <div className="ff-art-card">
+                <div className="ff-mockup-title">Spending Volume</div>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 48 }}>
+                  <span style={{ flex: 1, height: '45%', background: '#ddd6fe', borderRadius: 4 }} />
+                  <span style={{ flex: 1, height: '75%', background: '#a7f3d0', borderRadius: 4 }} />
+                  <span style={{ flex: 1, height: '55%', background: '#fed7aa', borderRadius: 4 }} />
+                  <span style={{ flex: 1, height: '90%', background: '#bfdbfe', borderRadius: 4 }} />
+                  <span style={{ flex: 1, height: '65%', background: '#c4b5fd', borderRadius: 4 }} />
+                </div>
+              </div>
+            </div>
 
             <div
               className="ff-art-card"

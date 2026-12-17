@@ -43,6 +43,7 @@ export default function DashboardShell({
   const monthlySavings = piggyBank?.totalSaved || 0;
   const tileColors = ['peach', 'sky', 'lavender', 'mint'];
 
+  const [showNoteForm, setShowNoteForm] = React.useState(false);
   const [noteTitle, setNoteTitle] = React.useState('');
   const [noteAmount, setNoteAmount] = React.useState('');
   const [noteText, setNoteText] = React.useState('');
@@ -387,13 +388,24 @@ export default function DashboardShell({
                     Draft, sum, and calculate your recharges, utilities, and household bills on sticky notes
                   </p>
                 </div>
-                <div className="ff-stat-pill">
-                  Total Calculated: ₹{diaryNotes.reduce((s, n) => s + n.total, 0).toLocaleString('en-IN')}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <button
+                    type="button"
+                    className="ff-btn-purple"
+                    style={{ padding: '7px 14px', borderRadius: 8, fontSize: 13 }}
+                    onClick={() => setShowNoteForm((s) => !s)}
+                  >
+                    {showNoteForm ? 'Close' : '+ Add Note'}
+                  </button>
+                  <div className="ff-stat-pill">
+                    Total Calculated: ₹{diaryNotes.reduce((s, n) => s + n.total, 0).toLocaleString('en-IN')}
+                  </div>
                 </div>
               </div>
 
               <div className="ff-diary-grid">
-                {/* Add New Sticky Note Card */}
+                {/* Add New Sticky Note Card (toggled by + Add Note button) */}
+                {showNoteForm && (
                 <form
                   className={`ff-diary-card ${noteColor}`}
                   style={{ boxShadow: '0 8px 20px rgba(15,23,42,0.08)', borderStyle: 'dashed' }}
@@ -417,6 +429,7 @@ export default function DashboardShell({
                     setNoteTitle('');
                     setNoteAmount('');
                     setNoteText('');
+                    setShowNoteForm(false);
                   }}
                 >
                   <h3 style={{ marginTop: 0, fontSize: 15 }}>+ Pin New Sticky Note</h3>
@@ -453,6 +466,7 @@ export default function DashboardShell({
                     </button>
                   </div>
                 </form>
+                )}
 
                 {diaryNotes.map((note) => (
                   <div
