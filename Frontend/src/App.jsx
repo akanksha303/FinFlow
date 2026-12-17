@@ -471,79 +471,22 @@ export default function App() {
 
   if (!loggedIn) {
     return (
-      <div className="ff-auth-page">
-        {/* Left Deep Ocean-Teal Panel */}
-        <aside className="ff-left-panel">
-          <div className="ff-bars-bg" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
+      <div className="ff-auth-split">
+        {/* Left Clean Light Form Panel */}
+        <main className="ff-auth-left">
+          <div className="ff-auth-box">
+            <button
+              type="button"
+              className="ff-back-link"
+              onClick={() => setAuthView('landing')}
+            >
+              ← Back to FinFlow
+            </button>
 
-          <div className="ff-left-inner">
-            <div className="ff-brand-row">
-              <div className="ff-brand-badge">
-                <span className="ff-brand-mark">₹</span>
-                <span>FinFlow</span>
-              </div>
-              <span className="ff-edition-tag">Ledger &amp; Merchant Suite</span>
+            <div className="ff-logo" style={{ marginBottom: 20 }}>
+              <span className="ff-logo-icon">◆</span>
+              <span>FinFlow</span>
             </div>
-
-            <h1 className="ff-tagline">
-              Track.
-              <br />
-              Balance.
-              <br />
-              Scale.
-            </h1>
-
-            <p className="ff-subtitle">
-              Unified money clarity for everyday budgets and active merchants. Monitor cash flow,
-              control operating spend, and plan ahead from one workspace.
-            </p>
-
-            <div className="ff-feature-list">
-              <div className="ff-feature-item">
-                <div className="ff-feature-icon">◈</div>
-                <div>
-                  <div className="ff-feature-title">Personal &amp; Merchant Workspaces</div>
-                  <div className="ff-feature-desc">
-                    Manage monthly household goals or store expenses, vendors, and margins
-                  </div>
-                </div>
-              </div>
-
-              <div className="ff-feature-item">
-                <div className="ff-feature-icon">✦</div>
-                <div>
-                  <div className="ff-feature-title">AI Cash-Flow Copilot</div>
-                  <div className="ff-feature-desc">
-                    Spot spending drift, budget alerts, and savings actions in seconds
-                  </div>
-                </div>
-              </div>
-
-              <div className="ff-feature-item">
-                <div className="ff-feature-icon">⇪</div>
-                <div>
-                  <div className="ff-feature-title">Instant Excel Statements</div>
-                  <div className="ff-feature-desc">
-                    Export clean `.xlsx` summaries for bookkeeping, audits, or review
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="ff-left-footer">© 2026 FinFlow · Personal &amp; Merchant Finance</div>
-        </aside>
-
-        {/* Right Clean Light Form Panel */}
-        <main className="ff-right-panel">
           <div className="ff-top-switch">
             <span>{isRegister ? 'Already have an account?' : 'Need an account?'}</span>
             <button
@@ -709,14 +652,36 @@ export default function App() {
             {authError && <div className="error-text">{authError}</div>}
           </div>
 
-          <div className="ff-bottom-bar">
-            <span className="ff-lock-note">🔒 Encrypted session · JWT protected workspace</span>
-            <div className="ff-dots" aria-hidden="true">
-              <span className={accountType === 'PERSONAL' ? 'active-dot' : ''} />
-              <span className={accountType === 'MERCHANT' ? 'active-dot' : ''} />
-            </div>
           </div>
         </main>
+
+        {/* Right: Pastel Visual Showcase */}
+        <aside className="ff-auth-right" aria-hidden="true">
+          <div className="ff-art-stage">
+            <div className="ff-art-card">
+              <div className="ff-mockup-title">4 Spending Baskets</div>
+              <div className="ff-mini-baskets">
+                <div className="ff-mini-card amber">🍜 Food</div>
+                <div className="ff-mini-card blue">🚌 Travel</div>
+                <div className="ff-mini-card purple">📚 Study</div>
+                <div className="ff-mini-card green">🎁 Personal</div>
+              </div>
+            </div>
+
+            <div className="ff-art-center">⏳</div>
+
+            <div
+              className="ff-art-card"
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+            >
+              <div>
+                <div style={{ fontSize: 12, color: '#64748b' }}>📅 Reminder</div>
+                <div style={{ fontWeight: 700, fontSize: 14 }}>Electricity • Due Soon</div>
+              </div>
+              <span className="ff-streak-tag">Due</span>
+            </div>
+          </div>
+        </aside>
       </div>
     );
   }

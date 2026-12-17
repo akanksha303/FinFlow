@@ -1056,9 +1056,11 @@ th {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 28px 65px rgba(109, 74, 255, 0.12), 0 12px 30px rgba(15, 23, 42, 0.08);
   overflow: hidden;
   text-align: left;
+  transform: perspective(1200px) rotateX(4deg) rotateY(-3deg) rotate(-1.5deg);
+  transition: transform 0.3s ease;
 }
 
 .ff-mockup-topbar {
