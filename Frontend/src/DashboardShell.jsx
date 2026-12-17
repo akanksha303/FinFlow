@@ -29,6 +29,7 @@ export default function DashboardShell({
   goals,
   transactions,
   diaryNotes,
+  setDiaryNotes,
   bills,
   setBills,
   billFilter,
@@ -41,6 +42,11 @@ export default function DashboardShell({
   const netBalance = totalIncome - totalExpense;
   const monthlySavings = piggyBank?.totalSaved || 0;
   const tileColors = ['peach', 'sky', 'lavender', 'mint'];
+
+  const [noteTitle, setNoteTitle] = React.useState('');
+  const [noteAmount, setNoteAmount] = React.useState('');
+  const [noteText, setNoteText] = React.useState('');
+  const [noteColor, setNoteColor] = React.useState('yellow');
 
   const filteredBills = bills.filter((b) =>
     billFilter === 'ALL' ? true : b.status === billFilter
@@ -242,7 +248,23 @@ export default function DashboardShell({
                       <h2 style={{ margin: 0 }}>Calendar &amp; Saving Streaks</h2>
                       <p className="ff-muted-sm">December 2026</p>
                     </div>
-                    <div className="ff-piggy-stats">
+                    <div className="ff-piggy-stats" style={{ alignItems: 'center' }}>
+                      <div
+                        style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 10px)', gap: 3 }}
+                        title="14-Day LeetCode-style Streak Matrix"
+                      >
+                        {Array.from({ length: 14 }).map((_, i) => (
+                          <span
+                            key={i}
+                            style={{
+                              width: 10,
+                              height: 10,
+                              borderRadius: 2,
+                              background: i < (piggyBank?.currentStreak || 0) ? '#22c55e' : '#e2e8f0',
+                            }}
+                          />
+                        ))}
+                      </div>
                       <span className="ff-streak-tag">🔥 {piggyBank?.currentStreak || 0}-Day Streak</span>
                       <span className="ff-stat-pill">❄️ {piggyBank?.freezeTokens ?? 1} Freeze Token</span>
                     </div>
@@ -250,11 +272,9 @@ export default function DashboardShell({
                   <div className="ff-calendar-grid">
                     {Array.from({ length: 31 }).map((_, i) => {
                       const day = i + 1;
-                      const isStreak = day === 3 || day === 10 || day === 17;
                       return (
-                        <div key={day} className={`ff-cal-cell ${isStreak ? 'streak' : ''}`}>
+                        <div key={day} className="ff-cal-cell">
                           <div>{day}</div>
-                          {isStreak && <div style={{ fontSize: 10, color: '#c2410c' }}>🔥 ₹120</div>}
                         </div>
                       );
                     })}
@@ -373,17 +393,94 @@ export default function DashboardShell({
               </div>
 
               <div className="ff-diary-grid">
+                {/* Add New Sticky Note Card */}
+                <form
+                  className={`ff-diary-card ${noteColor}`}
+                  style={{ boxShadow: '0 8px 20px rgba(15,23,42,0.08)', borderStyle: 'dashed' }}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!noteTitle.trim() || !noteAmount) return;
+                    const items = noteText
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    setDiaryNotes((prev) => [
+                      {
+                        id: `note-${Date.now()}`,
+                        title: `📌 ${noteTitle.trim()}`,
+                        color: noteColor,
+                        items,
+                        total: Number(noteAmount),
+                      },
+                      ...prev,
+                    ]);
+                    setNoteTitle('');
+                    setNoteAmount('');
+                    setNoteText('');
+                  }}
+                >
+                  <h3 style={{ marginTop: 0, fontSize: 15 }}>+ Pin New Sticky Note</h3>
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <input
+                      type="text"
+                      placeholder="Title (e.g., Electricity)"
+                      value={noteTitle}
+                      onChange={(e) => setNoteTitle(e.target.value)}
+                      required
+                    />
+                    <input
+                      type="number"
+                      placeholder="Amount (₹)"
+                      value={noteAmount}
+                      onChange={(e) => setNoteAmount(e.target.value)}
+                      required
+                    />
+                    <input
+                      type="text"
+                      placeholder="Items (comma separated, optional)"
+                      value={noteText}
+                      onChange={(e) => setNoteText(e.target.value)}
+                    />
+                    <select value={noteColor} onChange={(e) => setNoteColor(e.target.value)}>
+                      <option value="yellow">Yellow Note</option>
+                      <option value="purple">Lavender Note</option>
+                      <option value="blue">Sky Note</option>
+                      <option value="amber">Peach Note</option>
+                      <option value="green">Mint Note</option>
+                    </select>
+                    <button type="submit" className="ff-btn-purple" style={{ padding: '8px 12px', borderRadius: 8 }}>
+                      Pin Sticky Note
+                    </button>
+                  </div>
+                </form>
+
                 {diaryNotes.map((note) => (
-                  <div key={note.id} className={`ff-diary-card ${note.color}`}>
-                    <h3 style={{ marginTop: 0, fontSize: 16 }}>{note.title}</h3>
-                    <div style={{ fontSize: 22, fontWeight: 800, marginBottom: 10 }}>
+                  <div
+                    key={note.id}
+                    className={`ff-diary-card ${note.color}`}
+                    style={{ boxShadow: '0 10px 24px rgba(15,23,42,0.08)', transform: 'rotate(-0.5deg)' }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <h3 style={{ margin: 0, fontSize: 16 }}>{note.title}</h3>
+                      <button
+                        type="button"
+                        className="ff-btn-text"
+                        style={{ padding: 2, fontSize: 12 }}
+                        onClick={() => setDiaryNotes((prev) => prev.filter((n) => n.id !== note.id))}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    <div style={{ fontSize: 22, fontWeight: 800, margin: '8px 0 10px', borderBottom: '1px dashed rgba(15,23,42,0.18)', paddingBottom: 8 }}>
                       ₹{note.total.toLocaleString('en-IN')}
                     </div>
-                    <ul style={{ paddingLeft: 18, margin: '0 0 12px', fontSize: 13, color: '#334155' }}>
-                      {note.items.map((item, idx) => (
-                        <li key={idx}>{item}</li>
-                      ))}
-                    </ul>
+                    {note.items.length > 0 && (
+                      <ul style={{ paddingLeft: 18, margin: '0 0 12px', fontSize: 13, color: '#334155' }}>
+                        {note.items.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    )}
                     <button
                       type="button"
                       className="ff-chip-btn"

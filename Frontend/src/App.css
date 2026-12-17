@@ -1535,3 +1535,14 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ================= FLOWING PASTEL WAVE LINES BACKGROUND ================= */
+.ff-landing,
+.ff-auth-right,
+.ff-shell {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 600' fill='none'%3E%3Cpath d='M-100 420 C 220 260, 480 540, 820 340 C 1120 160, 1320 320, 1540 200' stroke='%23a78bfa' stroke-opacity='0.22' stroke-width='2'/%3E%3Cpath d='M-100 460 C 260 300, 520 560, 860 360 C 1160 180, 1340 350, 1540 240' stroke='%2334d399' stroke-opacity='0.18' stroke-width='1.5'/%3E%3Cpath d='M-100 380 C 200 220, 460 500, 780 300 C 1080 120, 1280 280, 1540 160' stroke='%23fb923c' stroke-opacity='0.16' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}

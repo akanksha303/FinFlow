@@ -46,19 +46,9 @@ export default function App() {
   const [basketLimitInput, setBasketLimitInput] = useState('');
   const [customPiggyAmount, setCustomPiggyAmount] = useState('');
 
-  // Bill Diary (Calculation) & Billings state
-  const [diaryNotes, setDiaryNotes] = useState([
-    { id: 'recharges', title: '📱 Recharges & Wi-Fi', color: 'purple', items: ['Jio Mobile — ₹299', 'Broadband — ₹649'], total: 948 },
-    { id: 'electricity', title: '⚡ Electricity & Power', color: 'blue', items: ['380 units × ₹8.50 — ₹3,230', 'Fixed meter — ₹190'], total: 3420 },
-    { id: 'gas', title: '🔥 Gas & Cylinder', color: 'amber', items: ['LPG Cylinder — ₹953', 'Delivery — ₹50'], total: 1003 },
-    { id: 'rent', title: '🏡 Rent & Maintenance', color: 'green', items: ['Room share — ₹3,500', 'Water & maid — ₹1,000'], total: 4500 },
-    { id: 'scratch', title: '📝 Quick Scribble / Scratchpad', color: 'yellow', items: ['Milk weekly — ₹420', 'Auto fare — ₹120'], total: 540 },
-  ]);
-  const [bills, setBills] = useState([
-    { id: 'b1', title: 'Electricity Bill', amount: 3420, due: 'Due in 3d', status: 'UNPAID', recurring: true },
-    { id: 'b2', title: 'Broadband Internet', amount: 649, due: 'Due in 5d', status: 'UNPAID', recurring: true },
-    { id: 'b3', title: 'LPG Cylinder', amount: 953, due: 'Paid Dec 10', status: 'PAID', recurring: false },
-  ]);
+  // Bill Diary (Calculation) & Billings state (starts empty for user's own notes)
+  const [diaryNotes, setDiaryNotes] = useState([]);
+  const [bills, setBills] = useState([]);
   const [billFilter, setBillFilter] = useState('ALL');
   const [recordSearch, setRecordSearch] = useState('');
 
@@ -761,6 +751,7 @@ export default function App() {
       goals={goals}
       transactions={transactions}
       diaryNotes={diaryNotes}
+      setDiaryNotes={setDiaryNotes}
       bills={bills}
       setBills={setBills}
       billFilter={billFilter}
